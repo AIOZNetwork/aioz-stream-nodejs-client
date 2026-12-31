@@ -1,6 +1,10 @@
 # Changelog
 All changes to this project will be documented in this file.
 
+## [3.0.5]
+- Fix: every call failed with "The mediaType application/json; charset=utf-8 is not supported".
+- Fix: `uploadVideo` used the old `videos/` path and got a 404.
+
 ## [3.0.4] - 2026-10-05
 - Generated from the AIOZ Stream API v3.0.4.
 
