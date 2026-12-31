@@ -23,46 +23,35 @@ yarn add @aiozstream/nodejs-client
 ### Code sample
 
 ```typescript
-import StreamClient from "@aiozstream/nodejs-client";
- 
-(async () => {
-  try {
-    const client = new StreamClient({
-      publicKey: "YOUR_PUBLIC_KEY",
-      secretKey: "YOUR_SECRET_KEY",
-    });
-    const videoCreationPayload = {
-      title: "First video", // The title of your new video.
-      description: "A new video.", // A brief description of your video.
-    };
- 
-    const video = await client.video.create(videoCreationPayload);
-    if (!video.data) {
-      throw new Error("Failed to create video");
+// npm install @aiozstream/nodejs-client
+import StreamClient from '@aiozstream/nodejs-client'
+
+async function main(): Promise<void> {
+  const client = new StreamClient({
+    publicKey: process.env.AIOZ_PUBLIC_KEY,
+    secretKey: process.env.AIOZ_SECRET_KEY
+  })
+
+  const created = await client.media.create({ title: 'First video', type: 'video' })
+  const id = created.data!.id!
+
+  await client.uploadVideo(id, './video.mp4') // uploads in chunks and completes
+
+  for (;;) {
+    const media = (await client.media.getDetail(id)).data!
+    if (media.status === 'fail') throw new Error('Encoding failed')
+    if (media.status === 'done') {
+      console.log(media.assets!.hlsPlayerUrl) // open this address to play the video
+      return
     }
-    if (!video.data.id) {
-      throw new Error("Failed to create video");
-    }
-    // Option 1: Use client upload with videoId
-    // await client.uploadVideo(video.data.id, "./path/to/video.mp4");
-    // console.log("Upload successfully");
-    // Option 2: Upload parts yourself
-    const uploadResult = await client.video.uploadPart(
-      video.data.id,
-      "./path/to/video.mp4",
-    );
-    console.log(uploadResult);
- 
-    const checkResult = await client.video.uploadVideoComplete(video.data.id);
-    // Check if the video upload is complete
-    console.log(checkResult);
-  } catch (e) {
-    console.error(e);
+    await new Promise((resolve) => setTimeout(resolve, 5000))
   }
-})();
+}
 
-
-
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
 ```
 
 ## Documentation
@@ -346,7 +335,7 @@ const client = new StreamClient({
   publicKey: "YOUR_PUBLIC_KEY"
 });
 
-const { headers, body } = const webhook = await client.webhook.listWithResponseHeaders();
+const { headers, body } = await client.webhook.listWithResponseHeaders({ offset: 0, limit: 25 });
 ```
 
 ### Authorization
