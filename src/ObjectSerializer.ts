@@ -508,7 +508,9 @@ export default class ObjectSerializer {
   /**
    * Parse data from a string according to the given media type
    */
-  public static parse(rawData: string, mediaType: string | undefined): any {
+  public static parse(rawData: string, contentType: string | undefined): any {
+    // The header can carry attributes, such as "application/json; charset=utf-8".
+    const mediaType = this.normalizeMediaType(contentType);
     if (mediaType === undefined) {
       // HTTP DELETE response.
       if (rawData === '' || rawData === '""') {
@@ -520,7 +522,7 @@ export default class ObjectSerializer {
 
     if (
       mediaType === 'application/json' ||
-      mediaType.indexOf('application/vnd.stream+json;version=') === 0
+      mediaType === 'application/vnd.stream+json'
     ) {
       return JSON.parse(rawData);
     }
